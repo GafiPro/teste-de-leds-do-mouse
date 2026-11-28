@@ -1,6 +1,6 @@
 # USB / HID notes
 
-## Read-only discovery in 0.1.0
+## Read-only discovery in 0.1.2
 
 GafiGlow uses node-hid's enumeration API to list HID interfaces. The public fields we retain are VID, PID, manufacturer, product, release, interface, usage page and usage. A boolean indicates whether a serial string exists; the serial string itself and the raw HID path are discarded.
 
@@ -37,3 +37,16 @@ Before enabling an RGB controller:
 - Keep unsupported features disabled and show the evidence used for support.
 
 Unknown bytes, guessed report lengths and copied commands for unrelated models are not acceptable.
+
+
+## Windows HID capability inspection in 0.1.2
+
+On Windows, GafiGlow runs scripts/inspect-hid-capabilities.ps1. The script uses SetupAPI to enumerate present HID interfaces, opens each with read access, obtains the collection's preparsed data with HidD_GetPreparsedData, and asks HidP_GetCaps for its HIDP_CAPS structure.
+
+The report records the top-level Usage Page and Usage, Input/Output/Feature report byte lengths, counts of Input/Output/Feature button/value capability entries, VID/PID, product string where available, and interface number where available.
+
+The raw device path and serial numbers are never exported. No Input, Output or Feature reports are sent. The script does not read or write arbitrary report payloads, change firmware, or alter device settings.
+
+A non-zero Output or Feature report length only means that the HID collection defines that report type. It does not identify the report's purpose and does not prove LED control. Vendor-defined pages such as 0xFFB5 and 0xFFBC remain semantically unknown until documentation or a trusted implementation explains them.
+
+The script is bundled unpacked by electron-builder so PowerShell can execute it from the installed application. It runs only when a device scan is requested and is skipped on non-Windows platforms.
