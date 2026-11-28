@@ -6,7 +6,7 @@ const PAGE = {
   diagnostics: ["Diagnóstico", "REPORTS"], settings: ["Definições", "PREFERENCES"],
   about: ["Sobre", "ABOUT"]
 };
-const state = { scan: null, profiles: [], color: "#8175F5", version: "0.1.2" };
+const state = { scan: null, profiles: [], color: "#8175F5", version: "0.1.3" };
 const el = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -113,10 +113,13 @@ function renderHidCapabilities() {
     const outputCaps = (Number(item.numberOutputButtonCaps) || 0) + (Number(item.numberOutputValueCaps) || 0);
     const featureCaps = (Number(item.numberFeatureButtonCaps) || 0) + (Number(item.numberFeatureValueCaps) || 0);
     const countsLine = readable ? "Caps Output: " + outputCaps + " · Caps Feature: " + featureCaps : "Interface " + esc(item.interfaceNumber ?? "—");
-    const label = vendor ? "Fabricante · significado desconhecido" : (readable ? "Capacidades lidas" : "Não lida");
+    const hintLine = item.protocolHint
+      ? "<br><b>" + esc(item.protocolHint.title) + ":</b> " + esc(item.protocolHint.description)
+      : "";
+    const label = item.protocolHint ? "Estado/bateria" : (vendor ? "Fabricante · significado desconhecido" : (readable ? "Capacidades lidas" : "Não lida"));
     const pill = vendor ? "pending" : (readable ? "success" : "neutral");
     return '<article class="pnp-row"><strong>' + esc(item.product || "Interface HID") + " · " + esc(item.vendorIdHex || "VID —") + " / " + esc(item.productIdHex || "PID —") + " · " + esc(item.usagePageHex || "UP —") +
-      '</strong><small>' + reportLine + "<br>" + countsLine + " · Interface " + esc(item.interfaceNumber ?? "—") +
+      '</strong><small>' + reportLine + "<br>" + countsLine + " · Interface " + esc(item.interfaceNumber ?? "—") + hintLine +
       '</small><span class="pill ' + pill + '">' + label + "</span></article>";
   }).join("");
 }
