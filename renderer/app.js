@@ -57,7 +57,7 @@ function renderHid() {
     return;
   }
   container.className = "device-list";
-  container.innerHTML = result.devices.map((d) => `<article class="hid-row"><div class="hid-badge">${d.classification.includes("Teclado") ? "▤" : d.classification.includes("Rato") ? "⌁" : "⌘"}</div><div class="hid-main"><strong>${esc(d.product || "Dispositivo HID sem nome")}</strong><small>${esc(d.manufacturer || "Fabricante não reportado")} · ${esc(d.classification)}</small></div><div class="hid-meta">VID ${esc(d.vendorIdHex || "—")} / PID ${esc(d.productIdHex || "—")}<br>UP ${esc(d.usagePage ?? "—")} · U ${esc(d.usage ?? "—")} · IF ${esc(d.interfaceNumber ?? "—")}</div><span class="pill success">HID</span></article>`).join("");
+  container.innerHTML = result.devices.map((d) => `<article class="hid-row"><div class="hid-badge">${d.classification.includes("Teclado") ? "▤" : d.classification.includes("Rato") ? "⌁" : d.vendorDefined ? "◈" : "⌘"}</div><div class="hid-main"><strong>${esc(d.product || "Dispositivo HID sem nome")}</strong><small>${esc(d.manufacturer || "Fabricante não reportado")} · ${esc(d.classification)}${d.vendorDefined ? " (finalidade desconhecida)" : ""}</small></div><div class="hid-meta">VID ${esc(d.vendorIdHex || "—")} / PID ${esc(d.productIdHex || "—")}<br>UP ${esc(d.usagePageHex || "—")} · U ${esc(d.usageHex || "—")} · IF ${esc(d.interfaceNumber ?? "—")}</div><span class="pill success">HID</span></article>`).join("");
 }
 function renderPnp() {
   const result = state.scan?.pnp, container = el("pnp-list");

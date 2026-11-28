@@ -10,6 +10,7 @@ function classifyHidDevice(device = {}) {
   const usage = Number(device.usage);
   if (page === 0x01 && usage === 0x02) return "Rato HID";
   if (page === 0x01 && usage === 0x06) return "Teclado HID";
+  if (page >= 0xff00 && page <= 0xffff) return "Interface HID de fabricante";
   const product = String(device.product || "").toLowerCase();
   if (product.includes("mouse")) return "Possível rato HID";
   if (product.includes("keyboard")) return "Possível teclado HID";
@@ -31,6 +32,9 @@ function toPublicHidDevice(device = {}, index = 0) {
     interfaceNumber: Number.isInteger(device.interface) ? device.interface : null,
     usagePage: Number.isInteger(device.usagePage) ? device.usagePage : null,
     usage: Number.isInteger(device.usage) ? device.usage : null,
+    usagePageHex: formatUsbId(device.usagePage),
+    usageHex: formatUsbId(device.usage),
+    vendorDefined: Number.isInteger(device.usagePage) && device.usagePage >= 0xff00 && device.usagePage <= 0xffff,
     serialPresent: Boolean(device.serialNumber),
     pathAvailable: Boolean(device.path)
   };

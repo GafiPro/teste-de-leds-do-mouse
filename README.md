@@ -17,13 +17,11 @@ The first version provides:
 - JSON diagnostics and profile import/export.
 - No USB/HID output or feature reports.
 
-The Mars Gaming MCPWX mouse and keyboard have not yet been identified on the owner's PC. Custom RGB control is **not confirmed** and remains disabled until exact USB identities and a documented protocol are available.
+The owner's first diagnostic scan found a composite 2.4 GHz HID receiver using VID:PID `1EA7:0066` and product string `2.4G Mouse`. This ID is also documented for a different keyboard/mouse combo, so it is **not yet confirmed as a unique Mars Gaming MCPWX identifier**. Custom RGB control is not confirmed and remains disabled.
 
 ## Hardware notes
 
-The official [Mars Gaming MCPWX product page](https://marsgaming.eu/en/combos/mcpwx) describes a white/black 3-in-1 combo. It specifies two dedicated 2.4 GHz USB adapters, a keyboard with rainbow breathing backlighting, and a wireless mouse with RGB lighting. This description does not establish that arbitrary colours can be selected by software.
-
-See [hardware research](docs/HARDWARE-RESEARCH.md) for confirmed facts, unknowns and sources.
+The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The current page lists two wireless adapters, while the manual contents list one receiver. The owner's first diagnostic scan showed one composite `1EA7:0066` receiver with both keyboard and mouse HID collections. See [hardware research](docs/HARDWARE-RESEARCH.md) for the discrepancy, evidence and next tests.
 
 ## Requirements
 
