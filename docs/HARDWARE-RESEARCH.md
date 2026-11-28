@@ -97,7 +97,8 @@ The following IDs are not the 1EA7:0066 candidate and should not be attributed t
 | Does the MCPWX keyboard have rainbow lighting? | Yes, rainbow breathing backlighting is advertised. | High |
 | Does the owner's PC expose a likely 2.4 GHz combo receiver? | Yes: 1EA7:0066, product string "2.4G Mouse", with mouse and keyboard interfaces. | High |
 | Is 1EA7:0066 unique to the Mars MCPWX? | No; the same ID/string/interface combination is documented for another retail combo. | High |
-| Is 0xFFB5 an RGB channel? | Public implementations for the 1EA7:0064/0066 family use it for status/battery; no RGB command is documented. | Strong evidence against treating it as RGB, but exact Mars firmware not independently confirmed |\n| Is 0xFFBC an RGB channel? | Only a 2-byte Input report was observed; no Output or Feature report. Meaning remains unknown. | Low |
+| Is 0xFFB5 an RGB channel? | Public implementations for the 1EA7:0064/0066 family use it for status/battery; no RGB command is documented. | Strong evidence against treating it as RGB, but exact Mars firmware not independently confirmed |
+| Is 0xFFBC an RGB channel? | Only a 2-byte Input report was observed; no Output or Feature report. Meaning remains unknown. | Low |
 | Can the mouse accept a user-selected static colour? | Not documented in the sources reviewed. | Unknown |
 | Can the keyboard accept a user-selected static colour? | Not documented; manufacturer describes rainbow breathing and brightness/on-off controls. | Unknown |
 | Is a custom lighting protocol available through the receiver? | Not established. | Unknown |
@@ -113,7 +114,7 @@ The following IDs are not the 1EA7:0066 candidate and should not be attributed t
 
 ## Safety boundary
 
-GafiGlow 0.1.0 performs enumeration only. It does not call HID `write`, `sendFeatureReport`, Windows `HidD_SetFeature` or `HidD_SetOutputReport`. No firmware or persistent device configuration is changed. The vendor-defined usage pages are recorded as unknown until their descriptors and semantics are documented.
+GafiGlow 0.1.0 through 0.1.3 use read-only HID discovery. The 0.1.3 protocol hint is informational only. It does not call HID `write`, `sendFeatureReport`, Windows `HidD_SetFeature` or `HidD_SetOutputReport`. No firmware or persistent device configuration is changed. The vendor-defined usage pages are recorded as unknown until their descriptors and semantics are documented.
 
 
 ## GafiGlow 0.1.2 — Windows HID capability query
