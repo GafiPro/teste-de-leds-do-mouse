@@ -26,9 +26,9 @@ The [MCPWX manual PDF](https://media.ldlc.com/bo/file/fiches/pdf/manuel/mars_gam
 
 For the mouse, the manual illustrates a three-position physical switch: power off, power on with lighting off, and power on with lighting on. It does not document a custom colour picker, a selectable static colour, or a software lighting protocol.
 
-The owner has clarified that his MCPWXW pack contains **one physical USB receiver**, and that this single receiver communicates with both the keyboard and mouse. The diagnostic report agrees: Windows exposes one USB composite device with VID:PID 1EA7:0066 and separate logical HID collections for keyboard, mouse and related controls. These multiple HID collections are not separate USB adapters.
+The owner has now confirmed that his MCPWXW pack contains **two physical USB adapters**: one was already connected, and a second was stored inside the mouse. He also confirmed that **one adapter alone is sufficient for the keyboard and mouse to work together**. The first diagnostic report shows exactly that arrangement: one connected 1EA7:0066 composite USB device exposing separate logical HID collections for keyboard, mouse and related controls. These multiple HID collections are not separate physical adapters.
 
-The current official product page is inconsistent with this observed unit: it describes a dedicated USB channel for each peripheral and lists two wireless USB adapters in the box. The manual contents list one receiver. For this investigation, the owner's direct observation and the single composite device in the diagnostic report are the evidence for his actual pack. The product-page wording remains a documented discrepancy and must not override the hardware report.
+The official product page lists two adapters and describes dedicated 2.4 GHz channels, while the manual's contents list one receiver. The owner's physical inspection now confirms that two adapters were supplied, and his use confirms that one receiver can serve both peripherals. The second adapter has not yet been connected and scanned independently, so we do not yet know whether it is identical, an alternative, or intended for a different configuration.
 
 ## Owner's diagnostic report — 28 November 2026
 
@@ -85,16 +85,17 @@ The following IDs are not the 1EA7:0066 candidate and should not be attributed t
 | Can the mouse accept a user-selected static colour? | Not documented in the sources reviewed. | Unknown |
 | Can the keyboard accept a user-selected static colour? | Not documented; manufacturer describes rainbow breathing and brightness/on-off controls. | Unknown |
 | Is a custom lighting protocol available through the receiver? | Not established. | Unknown |
-| How many physical receivers are in the owner's MCPWXW pack? | One receiver, confirmed by the owner; the report shows one 1EA7:0066 composite USB device exposing both keyboard and mouse collections. | High |
+| How many physical USB adapters are in the owner's MCPWXW pack? | Two adapters: the second was stored inside the mouse. One adapter alone is sufficient for the keyboard and mouse to work together. The second adapter has not yet been scanned independently. | High for physical count and one-receiver operation; unknown for second-adapter identity |
 | Is USB-C a data connection or charge-only? | Not established by the available documentation. | Unknown |
 
 ## Required next investigation
 
-1. Keep the single combined USB receiver connected and capture the HID capability report in GafiGlow 0.1.2.
-2. Compare the Input, Output and Feature report lengths and capability counts for the standard collections and the vendor-defined 0xFFB5 / 0xFFBC collections.
-3. Check whether model-specific documentation or trusted source code describes those vendor-defined usages.
-4. Distinguish the presence of Output/Feature reports from proof of RGB control; these are only structural capabilities.
-5. Do not send any Output or Feature report until its exact meaning and format are supported by reliable, model-specific evidence.
+1. Keep the receiver that you already used connected and capture the HID capability report in GafiGlow 0.1.2.
+2. In a separate scan, unplug that receiver and connect only the adapter found inside the mouse. Compare its VID/PID and HID collections. Do not assume it is identical until this scan is complete.
+3. Compare the Input, Output and Feature report lengths and capability counts for the standard collections and the vendor-defined 0xFFB5 / 0xFFBC collections.
+4. Check whether model-specific documentation or trusted source code describes those vendor-defined usages.
+5. Distinguish the presence of Output/Feature reports from proof of RGB control; these are only structural capabilities.
+6. Do not send any Output or Feature report until its exact meaning and format are supported by reliable, model-specific evidence.
 
 ## Safety boundary
 

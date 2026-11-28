@@ -1,7 +1,8 @@
 "use strict";
 
-function summarizeHidCapabilities(report = {}) {
-  const interfaces = Array.isArray(report.interfaces) ? report.interfaces : [];
+function summarizeHidCapabilities(report) {
+  const source = report && typeof report === "object" ? report : {};
+  const interfaces = Array.isArray(source.interfaces) ? source.interfaces : [];
   const vendorDefined = interfaces.filter((item) => item?.vendorDefined === true);
   const readable = interfaces.filter((item) => item?.capabilitiesRead === true);
   return {

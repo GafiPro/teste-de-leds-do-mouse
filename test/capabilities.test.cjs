@@ -20,9 +20,16 @@ test("summarizes vendor-defined HID capabilities without claiming RGB support", 
     vendorDefinedWithOutputReportsCount: 1,
     vendorDefinedWithFeatureReportsCount: 1
   });
+  assert.deepEqual(summarizeHidCapabilities(), {
+    interfaceCount: 0,
+    readableCount: 0,
+    vendorDefinedCount: 0,
+    vendorDefinedWithOutputReportsCount: 0,
+    vendorDefinedWithFeatureReportsCount: 0
+  });
 });
 
-test("handles a missing or malformed HID capability report", () => {
+test("handles null, missing or malformed HID capability reports", () => {
   assert.deepEqual(summarizeHidCapabilities(null), {
     interfaceCount: 0,
     readableCount: 0,

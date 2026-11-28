@@ -23,7 +23,7 @@ The owner's first diagnostic scan found a composite 2.4 GHz HID receiver using V
 
 ## Hardware notes
 
-The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The owner confirms that his MCPWXW pack has one physical USB receiver shared by the keyboard and mouse; the first scan shows one composite `1EA7:0066` device with both sets of HID collections. The product page's wording and listed contents differ from this unit, so the discrepancy is recorded rather than assumed away. See [hardware research](docs/HARDWARE-RESEARCH.md).
+The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The owner confirms that his MCPWXW pack includes two physical USB adapters, with the second stored inside the mouse. He has verified that one adapter alone can connect both keyboard and mouse; the first scan shows one composite `1EA7:0066` device with both sets of HID collections. The second adapter has not yet been scanned separately. See [hardware research](docs/HARDWARE-RESEARCH.md).
 
 ## Requirements
 
