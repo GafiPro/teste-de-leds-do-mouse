@@ -22,7 +22,7 @@ The owner's scan found:
 - 1EA7:0066, Usage Page 0xFFBC, Usage 0x0088: 2-byte Input report, no Output or Feature report.
 - No Feature reports on the inspected vendor-defined collections.
 
-Public BatteryHub compatibility notes associate the 1EA7:0064/0066 FF B5 collection with mouse status/battery for Fantech Raigor III and other generic "2.4G Mouse" receivers. The [HIDAPI descriptor discussion](https://github.com/libusb/hidapi/discussions/593) shows Report ID 0xB5 on the 1EA7:0064 interface. This is related-device evidence, not a verified Mars Gaming RGB protocol.
+Public BatteryHub compatibility notes associate the 1EA7:0064/0066 0xFFB5 collection with mouse status/battery for Fantech Raigor III and other generic "2.4G Mouse" receivers. The [HIDAPI descriptor discussion](https://github.com/libusb/hidapi/discussions/593) shows Report ID 0xB5 on the 1EA7:0064 interface. This is related-device evidence, not a verified Mars Gaming RGB protocol.
 
 ## Microsoft HID inspection
 
