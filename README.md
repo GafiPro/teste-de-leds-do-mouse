@@ -1,72 +1,72 @@
 # GafiGlow
 
 <p align="center"><img src="assets/logo/gafiglow-horizontal.svg" alt="GafiGlow" width="380"></p>
-<p align="center">Advanced RGB Device Controller · Windows desktop</p>
+<p align="center">Hardware & RGB research · Windows desktop</p>
 
-GafiGlow is a desktop utility for discovering USB/HID peripherals, inspecting their reported capabilities, exporting privacy-conscious diagnostics and managing local lighting profiles. Hardware lighting control is capability-gated: no undocumented command is sent to a device.
+GafiGlow is a desktop utility for discovering USB/HID peripherals, inspecting their reported capabilities, exporting privacy-conscious diagnostics and managing local lighting previews/profiles. Hardware lighting control is capability-gated: no undocumented command is sent to a device.
 
 ## Current development status
 
-**Version:** 0.1.3 · **Stage:** initial development
+**Version:** 0.1.4 · **Stage:** hardware compatibility research
 
-The first version provides:
+The application currently provides:
+
 - Read-only HID enumeration using [node-hid](https://github.com/node-hid/node-hid).
-- Windows Plug and Play metadata collection using the built-in PowerShell PnP cmdlet.
-- A Gafi-family dark desktop interface inspired by GafiSpeak and GafiPresence.
+- Windows Plug and Play metadata collection.
+- A dark desktop interface inspired by GafiSpeak and GafiPresence.
 - Local colour previews and profile management.
 - JSON diagnostics and profile import/export.
-- Vendor-defined HID collections are labelled separately and displayed in hexadecimal.
-- Windows HIDP_GetCaps inspection reports Input/Output/Feature report lengths and capability counts in read-only mode.
-- Evidence-based hint identifies the public 1EA7:0064/0066 0xFFB5 status/battery protocol; it is not treated as RGB control.
-- No USB/HID Input, Output or Feature reports are sent.
+- Windows HIDP_GetCaps inspection for Input/Output/Feature report lengths and capability counts.
+- An evidence-based hint for the public 1EA7:0064/0066 0xFFB5 status/battery collection.
+- No HID Input, Output or Feature reports are sent.
 
-The owner's first diagnostic scan found a composite 2.4 GHz HID receiver using VID:PID `1EA7:0066` and product string `2.4G Mouse`. This ID is also documented for a different keyboard/mouse combo, so it is **not yet confirmed as a unique Mars Gaming MCPWX identifier**. Custom RGB control is not confirmed and remains disabled.
+## Current MCPWXW findings
 
-## Hardware notes
+The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) describes a rainbow-breathing FRGB keyboard and an RGB mouse. It says each peripheral uses its own dedicated 2.4 GHz USB channel and lists two USB adapters in the box. The manual documents Fn + Insert for the keyboard lighting/brightness control and switching the lighting off; it does not document selecting a custom static colour or using PC lighting software.
 
-The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The owner confirms that his MCPWXW pack includes two physical USB adapters, with the second stored inside the mouse. He has verified that one adapter alone can connect both keyboard and mouse; the first scan shows one composite `1EA7:0066` device with both sets of HID collections. The 0.1.2 scan now sees both 1EA7:0066 (keyboard + mouse) and 1EA7:0064 (mouse-style) at once; a one-at-a-time scan is still needed to map each physical adapter. Public implementations associate 0xFFB5 with status/battery, not RGB. See [hardware research](docs/HARDWARE-RESEARCH.md).
+The owner confirms two physical adapters and has observed that removing the previously used adapter stops the peripherals even while the other is connected. **Keep both adapters connected; do not perform one-adapter-at-a-time scans.**
+
+With both adapters present, GafiGlow 0.1.3 detected 1EA7:0066 and 1EA7:0064. The 0xFFB5 vendor collection has Output reports, but public implementations associate it with generic mouse status/battery, not RGB. The 0xFFBC collection exposes Input only in the current report. No model-specific RGB command has been found, so hardware writes remain disabled.
+
+**Important:** changing the colour in GafiGlow currently changes only the preview on screen. It does not alter the keyboard or mouse.
+
+See [hardware research](docs/HARDWARE-RESEARCH.md) and [USB/HID safety notes](docs/USB-HID.md).
 
 ## Requirements
 
 - Windows 10 or Windows 11, x64.
 - Node.js 22.12 or newer.
 - npm.
-- No NVIDIA GPU or other dedicated graphics card is required.
+- No NVIDIA GPU or dedicated graphics card is required.
 
 ## Run from source
 
-```powershell
-git clone https://github.com/GafiPro/teste-de-leds-do-mouse.git
-cd teste-de-leds-do-mouse
-npm install
-npm start
-```
+    git clone https://github.com/GafiPro/teste-de-leds-do-mouse.git
+    cd teste-de-leds-do-mouse
+    npm install
+    npm start
 
 ## Build a portable Windows executable
 
-```powershell
-npm install
-npm run build:win
-```
+    npm install
+    npm run build:win
 
-The generated executable is written to `dist/`. The icon-generation script creates PNG and ICO versions from the source SVG before packaging.
+The generated executable is written to dist/.
 
 ## Diagnostic report
 
-Open GafiGlow and choose **Diagnóstico → Exportar relatório**. The report includes HID and Windows PnP metadata, but omits full serial numbers and raw device paths by default.
+Open GafiGlow and choose **Diagnóstico → Exportar relatório JSON**. The report includes HID and Windows PnP metadata, but omits full serial numbers and raw device paths by default.
 
 A PowerShell-only report can also be generated on Windows:
 
-```powershell
-npm run diagnose:windows
-```
+    npm run diagnose:windows
 
-The script writes `gafiglow-usb-report.json` in the current directory. Review it before sharing.
+Review the report before sharing it.
 
 ## Safety and privacy
 
-- Device discovery is read-only.
-- No undocumented HID/USB output or feature reports are sent.
+- Device discovery and capability inspection are read-only.
+- No undocumented HID/USB Output or Feature reports are sent.
 - No firmware is modified.
 - Full serial numbers and raw device paths are not exported by default.
 - Local colour previews and saved profiles are not represented as hardware changes.
@@ -86,13 +86,4 @@ GafiGlow is an independent GafiPro project. Mars Gaming and all product names re
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
-
-### New in 0.1.3
-
-GafiGlow now labels the known 1EA7:0064/0066 0xFFB5 status/battery collection using public protocol evidence. This does not enable RGB commands or send any HID report.
-
-### New in 0.1.2
-
-The Windows diagnostic scan additionally reads HID collection capability metadata through HidD_GetPreparsedData and HidP_GetCaps. It displays Input, Output and Feature report byte lengths and their capability counts, including for vendor-defined usages 0xFFB5 and 0xFFBC. This is read-only metadata; it does not send any HID report and does not prove RGB control.
+MIT. See LICENSE.
