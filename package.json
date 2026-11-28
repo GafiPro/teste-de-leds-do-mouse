@@ -1,0 +1,37 @@
+{
+  "name": "gafiglow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A desktop USB/HID discovery and RGB device diagnostics tool.",
+  "main": "main.cjs",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "build:icons": "node scripts/build-icons.cjs",
+    "build:win": "npm run build:icons && electron-builder --win portable --x64",
+    "postinstall": "electron-builder install-app-deps",
+    "diagnose:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/collect-usb-report.ps1"
+  },
+  "dependencies": { "node-hid": "3.4.0" },
+  "devDependencies": {
+    "electron": "45.3.0",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "2.1.0",
+    "sharp": "0.34.4"
+  },
+  "build": {
+    "appId": "com.gafipro.gafiglow",
+    "productName": "GafiGlow",
+    "directories": { "output": "dist" },
+    "files": ["main.cjs", "preload.cjs", "src/**/*", "renderer/**/*", "assets/**/*", "package.json"],
+    "asar": true,
+    "asarUnpack": ["node_modules/node-hid/prebuilds/**"],
+    "npmRebuild": true,
+    "win": {
+      "icon": "assets/logo/gafiglow-icon.ico",
+      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "artifactName": "GafiGlow-0.1.0-Portable.exe"
+    }
+  }
+}

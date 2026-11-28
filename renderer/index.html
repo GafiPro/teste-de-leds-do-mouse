@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self';">
+  <meta name="theme-color" content="#0b1020">
+  <title>GafiGlow</title>
+  <link rel="icon" href="../assets/logo/gafiglow-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="brand-logo"><div><div class="brand-name">Gafi<span>Glow</span></div><div class="brand-caption">ADVANCED RGB CONTROLLER</div></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="nav" aria-label="Navegação">
+      <button class="nav-item active" data-page="dashboard"><b>⌂</b>Dashboard</button>
+      <button class="nav-item" data-page="devices"><b>⌘</b>Dispositivos <span id="nav-count">—</span></button>
+      <button class="nav-item" data-page="rgb"><b>◈</b>Controlo RGB</button>
+      <button class="nav-item" data-page="profiles"><b>▦</b>Perfis</button>
+      <button class="nav-item" data-page="diagnostics"><b>⌁</b>Diagnóstico</button>
+    </nav>
+    <div class="side-label pref-label">PREFERÊNCIAS</div>
+    <nav class="nav"><button class="nav-item" data-page="settings"><b>⚙</b>Definições</button><button class="nav-item" data-page="about"><b>ⓘ</b>Sobre</button></nav>
+    <div class="side-spacer"></div>
+    <div class="side-status"><div class="status-title"><i id="status-dot"></i><strong id="status-text">A aguardar análise</strong></div><p id="status-note">A deteção é feita em modo de leitura.</p><button id="side-scan" class="side-scan">Procurar dispositivos <span>↗</span></button></div>
+    <div class="side-footer"><span class="footer-mark">G</span>Gafi Tools <small id="app-version">v0.1.0</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><div class="crumb">GAFI TOOLS <span>/</span> <span id="crumb">OVERVIEW</span></div><h1 id="page-title">Dashboard</h1></div><div class="top-actions"><span class="readonly"><i></i> USB/HID · READ ONLY</span><button class="btn primary" id="top-scan">⌕ Procurar dispositivos</button></div></header>
+    <div class="content">
+      <section class="page active" id="page-dashboard">
+        <div class="welcome">
+          <div><p class="eyebrow">CONTROLO E DIAGNÓSTICO</p><h2>Os teus periféricos,<br><em>sob observação.</em></h2><p>Descobre o que está ligado, consulta as capacidades HID e prepara os teus perfis de iluminação.</p></div>
+          <div class="orb"><span class="orb-ring one"></span><span class="orb-ring two"></span><b>G</b></div>
+        </div>
+        <div class="stats">
+          <article><span class="stat-icon violet">⌘</span><label>DISPOSITIVOS HID</label><strong id="stat-hid">—</strong><small id="stat-hid-note">Ainda não foi feita uma análise</small></article>
+          <article><span class="stat-icon cyan">▣</span><label>DISPOSITIVOS PnP</label><strong id="stat-pnp">—</strong><small id="stat-pnp-note">Windows Plug and Play</small></article>
+          <article><span class="stat-icon green">▦</span><label>PERFIS LOCAIS</label><strong id="stat-profiles">3</strong><small>Preferências de pré-visualização</small></article>
+        </div>
+        <div class="section-head"><div><label>HARDWARE</label><h3>Dispositivos monitorizados</h3></div><button class="link-btn" data-go="devices">Ver todos →</button></div>
+        <div class="device-cards" id="dashboard-devices">
+          <article class="device-card"><div class="device-art">⌁</div><div><small>RATO GAMING</small><h4>Mars Gaming MCPWXW</h4><p>À espera de identificação USB</p></div><span class="pill pending">Por analisar</span></article>
+          <article class="device-card"><div class="device-art cyan-art">▤</div><div><small>TECLADO</small><h4>Mars Gaming MCPWXW</h4><p>À espera de identificação USB</p></div><span class="pill pending">Por analisar</span></article>
+        </div>
+        <div class="notice info"><b>i</b><div><strong>Controlo RGB ainda não confirmado</strong><p>A aplicação não envia comandos de iluminação. Primeiro precisamos de identificar os dois recetores e conhecer o protocolo real dos periféricos.</p></div></div>
+      </section>
+
+      <section class="page" id="page-devices">
+        <div class="page-intro"><div><label>USB & HID</label><h2>Dispositivos ligados</h2><p>Enumeração HID e recolha complementar do Windows. Sem escrita no hardware.</p></div><button class="btn primary" id="devices-scan">↻ Atualizar</button></div>
+        <div class="inline-meta"><span id="scan-time">Ainda não foi feita uma análise.</span><span class="chip">MODO DE LEITURA</span></div>
+        <div id="hid-list" class="device-list empty"><div class="empty-symbol">⌘</div><h3>Nenhuma análise efetuada</h3><p>Carrega em “Atualizar” para procurar dispositivos HID.</p></div>
+        <div class="section-head compact"><div><label>WINDOWS PLUG AND PLAY</label><h3>Interfaces USB / HID</h3></div><span class="muted">Metadados do sistema</span></div>
+        <div id="pnp-list" class="pnp-list empty compact-empty"><p>A informação PnP será apresentada após a análise.</p></div>
+      </section>
+
+      <section class="page" id="page-rgb">
+        <div class="page-intro"><div><label>ILUMINAÇÃO</label><h2>Controlo RGB</h2><p>Pré-visualiza cores e guarda preferências locais. O envio para o hardware permanece bloqueado até confirmação do protocolo.</p></div><span class="chip warning">HARDWARE NÃO VALIDADO</span></div>
+        <div class="rgb-grid">
+          <article class="panel color-panel"><div class="panel-heading"><div><label>PRÉ-VISUALIZAÇÃO LOCAL</label><h3>Cor personalizada</h3></div><span class="preview-tag">PREVIEW</span></div>
+            <div class="color-stage" id="color-stage"><div class="mouse-preview"><span class="wheel"></span><span class="mouse-seam"></span><span class="mouse-light left"></span><span class="mouse-light right"></span></div></div>
+            <label class="field-label" for="color-picker">Escolher cor</label><div class="color-row"><input id="color-picker" type="color" value="#8175F5"><input id="color-hex" type="text" value="#8175F5" maxlength="7" spellcheck="false" aria-label="Cor HEX"></div>
+            <div class="swatches"><button data-color="#35D9FF" style="--c:#35D9FF" aria-label="Ciano"></button><button data-color="#8175F5" style="--c:#8175F5" aria-label="Violeta"></button><button data-color="#FF5D9E" style="--c:#FF5D9E" aria-label="Rosa"></button><button data-color="#45D6A1" style="--c:#45D6A1" aria-label="Verde"></button><button data-color="#F4B860" style="--c:#F4B860" aria-label="Âmbar"></button><button data-color="#E9EDF7" style="--c:#E9EDF7" aria-label="Branco"></button></div>
+            <button class="btn secondary full" id="save-color">Guardar como perfil</button>
+          </article>
+          <article class="panel capability"><label>CAPACIDADES DO HARDWARE</label><h3>O que sabemos até agora</h3>
+            <div class="cap-item"><b>◉</b><div><strong>Rato MCPWX</strong><p>RGB anunciado pelo fabricante. Seleção de cor por software ainda não documentada.</p></div><span class="pill pending">Por validar</span></div>
+            <div class="cap-item"><b>⌨</b><div><strong>Teclado MCPWX</strong><p>Iluminação rainbow breathing. Cor fixa personalizada não confirmada.</p></div><span class="pill pending">Por validar</span></div>
+            <div class="notice warn"><b>!</b><div><strong>Pré-visualização não é controlo físico</strong><p>Alterar a cor aqui só muda a representação no ecrã. Não envia qualquer comando aos periféricos.</p></div></div>
+            <button class="btn disabled full" disabled>Aplicar no dispositivo <small>Bloqueado</small></button>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-profiles">
+        <div class="page-intro"><div><label>PERSONALIZAÇÃO LOCAL</label><h2>Os teus perfis</h2><p>Guarda combinações de cores para pré-visualização. Só serão aplicáveis ao hardware se existir suporte comprovado.</p></div><div class="button-row"><button class="btn secondary" id="import-profiles">Importar</button><button class="btn secondary" id="export-profiles">Exportar</button></div></div>
+        <article class="panel profile-create"><div><label>NOVO PERFIL</label><h3>Guardar uma combinação</h3><p>Estes valores ficam guardados localmente.</p></div><div class="profile-form"><input id="profile-name" type="text" maxlength="32" placeholder="Nome do perfil" aria-label="Nome do perfil"><input id="profile-color" type="color" value="#8175F5" aria-label="Cor do perfil"><button class="btn primary" id="create-profile">+ Criar perfil</button></div></article>
+        <div id="profile-list" class="profile-grid"></div>
+      </section>
+
+      <section class="page" id="page-diagnostics">
+        <div class="page-intro"><div><label>RELATÓRIOS TÉCNICOS</label><h2>Diagnóstico</h2><p>Recolhe dados úteis para investigar VID/PID, interfaces HID e os dois recetores USB do MCPWX.</p></div><button class="btn primary" id="export-diagnostics">Exportar relatório JSON</button></div>
+        <div class="diagnostic-grid">
+          <article class="panel diagnostic-card"><b class="diag-icon cyan-art">⌘</b><h3>Enumeração HID</h3><p>VID, PID, fabricante, produto, interface, usage page e usage quando disponibilizados.</p><span class="pill success">Só leitura</span></article>
+          <article class="panel diagnostic-card"><b class="diag-icon violet-art">▣</b><h3>Windows PnP</h3><p>Classe, nome, estado e identificadores USB/HID resumidos. Números de série não são exportados.</p><span class="pill success">Só leitura</span></article>
+          <article class="panel diagnostic-card"><b class="diag-icon green-art">⇩</b><h3>Exportação privada</h3><p>O relatório omite caminhos HID completos, IDs PnP integrais e números de série.</p><span class="pill success">Privacidade</span></article>
+        </div>
+        <div class="notice info"><b>i</b><div><strong>Descritores HID completos ainda não são recolhidos</strong><p>A enumeração inicial não lê descritores binários nem Feature Reports. Esta capacidade exige uma etapa nativa específica e será adicionada apenas com testes adequados.</p></div></div>
+        <article class="panel standalone"><div><h3>Utilitário independente para Windows</h3><p>Gera um relatório PnP diretamente a partir do PowerShell, sem abrir a aplicação.</p></div><code>npm run diagnose:windows</code></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><div><label>PREFERÊNCIAS</label><h2>Definições</h2><p>Configuração local do GafiGlow.</p></div></div>
+        <div class="panel settings">
+          <div><div><strong>Modo de segurança</strong><p>Enumeração HID em modo de leitura, sem comandos de saída.</p></div><span class="pill success">Ativo</span></div>
+          <div><div><strong>Relatórios com dados privados</strong><p>Números de série e caminhos completos são omitidos por defeito.</p></div><span class="pill success">Protegidos</span></div>
+          <div><div><strong>Armazenamento de perfis</strong><p>Os perfis são guardados no diretório local da aplicação.</p></div><span class="pill neutral">Local</span></div>
+          <div><div><strong>GPU dedicada</strong><p>Não é necessária. A interface e a enumeração funcionam em CPU.</p></div><span class="pill neutral">Opcional</span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-about">
+        <article class="panel about"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="about-logo"><label>GAFI TOOLS</label><h2>Gafi<span>Glow</span></h2><p class="about-sub">Advanced RGB Device Controller</p><p>Uma ferramenta independente para descobrir, analisar e gerir periféricos USB/HID. O objetivo é transformar dados reais do hardware em controlos úteis — sem fingir compatibilidade.</p><div class="about-meta"><span id="about-version">Versão 0.1.0</span><span>Windows 10/11 x64</span><span>GafiPro</span></div></article>
+        <div class="notice info"><b>i</b><div><strong>Projeto independente</strong><p>Mars Gaming é uma marca dos respetivos proprietários. O GafiGlow não é afiliado nem oficialmente apoiado pela Mars Gaming.</p></div></div>
+      </section>
+    </div>
+    <footer class="main-footer"><span>GAFIGLOW <i>•</i> DEVICE INTELLIGENCE</span><span>SAFE MODE <i>•</i> READ ONLY</span></footer>
+  </main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
