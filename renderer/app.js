@@ -6,7 +6,7 @@ const PAGE = {
   diagnostics: ["Diagnóstico", "REPORTS"], settings: ["Definições", "PREFERENCES"],
   about: ["Sobre", "ABOUT"]
 };
-const state = { scan: null, profiles: [], color: "#8175F5", version: "0.1.3" };
+const state = { scan: null, profiles: [], color: "#8175F5", version: "0.1.4" };
 const el = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
