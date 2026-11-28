@@ -7,7 +7,7 @@ GafiGlow is a desktop utility for discovering USB/HID peripherals, inspecting th
 
 ## Current development status
 
-**Version:** 0.1.2 · **Stage:** initial development
+**Version:** 0.1.3 · **Stage:** initial development
 
 The first version provides:
 - Read-only HID enumeration using [node-hid](https://github.com/node-hid/node-hid).
@@ -17,13 +17,14 @@ The first version provides:
 - JSON diagnostics and profile import/export.
 - Vendor-defined HID collections are labelled separately and displayed in hexadecimal.
 - Windows HIDP_GetCaps inspection reports Input/Output/Feature report lengths and capability counts in read-only mode.
+- Evidence-based hint identifies the public 1EA7:0064/0066 0xFFB5 status/battery protocol; it is not treated as RGB control.
 - No USB/HID Input, Output or Feature reports are sent.
 
 The owner's first diagnostic scan found a composite 2.4 GHz HID receiver using VID:PID `1EA7:0066` and product string `2.4G Mouse`. This ID is also documented for a different keyboard/mouse combo, so it is **not yet confirmed as a unique Mars Gaming MCPWX identifier**. Custom RGB control is not confirmed and remains disabled.
 
 ## Hardware notes
 
-The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The owner confirms that his MCPWXW pack includes two physical USB adapters, with the second stored inside the mouse. He has verified that one adapter alone can connect both keyboard and mouse; the first scan shows one composite `1EA7:0066` device with both sets of HID collections. The second adapter has not yet been scanned separately. See [hardware research](docs/HARDWARE-RESEARCH.md).
+The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The owner confirms that his MCPWXW pack includes two physical USB adapters, with the second stored inside the mouse. He has verified that one adapter alone can connect both keyboard and mouse; the first scan shows one composite `1EA7:0066` device with both sets of HID collections. The 0.1.2 scan now sees both 1EA7:0066 (keyboard + mouse) and 1EA7:0064 (mouse-style) at once; a one-at-a-time scan is still needed to map each physical adapter. Public implementations associate 0xFFB5 with status/battery, not RGB. See [hardware research](docs/HARDWARE-RESEARCH.md).
 
 ## Requirements
 
@@ -87,6 +88,10 @@ GafiGlow is an independent GafiPro project. Mars Gaming and all product names re
 
 MIT. See [LICENSE](LICENSE).
 
+
+### New in 0.1.3
+
+GafiGlow now labels the known 1EA7:0064/0066 0xFFB5 status/battery collection using public protocol evidence. This does not enable RGB commands or send any HID report.
 
 ### New in 0.1.2
 
