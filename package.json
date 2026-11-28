@@ -1,6 +1,6 @@
 {
   "name": "gafiglow",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "A desktop USB/HID discovery and RGB device diagnostics tool.",
   "main": "main.cjs",
@@ -56,7 +56,7 @@
           ]
         }
       ],
-      "artifactName": "GafiGlow-0.1.2-Portable.exe"
+      "artifactName": "GafiGlow-0.1.3-Portable.exe"
     }
   }
 }
