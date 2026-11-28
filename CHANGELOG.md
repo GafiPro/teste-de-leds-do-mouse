@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2 — Combined receiver and HID capability diagnostics
+
+- Corrected the hardware notes to reflect the owner's single physical USB receiver shared by keyboard and mouse.
+- Distinguished one composite USB receiver from its multiple logical HID collections.
+- Added a Windows read-only capability inspector using SetupAPI, HidD_GetPreparsedData and HidP_GetCaps.
+- Reported Input, Output and Feature report lengths and capability counts per HID collection.
+- Added a vendor-page capability summary for further investigation of 0xFFB5 and 0xFFBC.
+- Kept all HID Input, Output and Feature report operations disabled.
+- Added tests for capability summaries and a Windows CI validation step.
+
+# Changelog
+
 ## 0.1.1 — Hardware diagnostic refinement
 
 - Recorded the owner's first USB/HID diagnostic results in the hardware research notes.
