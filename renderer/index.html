@@ -54,6 +54,10 @@
         <div class="page-intro"><div><label>USB & HID</label><h2>Dispositivos ligados</h2><p>Enumeração HID e recolha complementar do Windows. Sem escrita no hardware.</p></div><button class="btn primary" id="devices-scan">↻ Atualizar</button></div>
         <div class="inline-meta"><span id="scan-time">Ainda não foi feita uma análise.</span><span class="chip">MODO DE LEITURA</span></div>
         <div id="hid-list" class="device-list empty"><div class="empty-symbol">⌘</div><h3>Nenhuma análise efetuada</h3><p>Carrega em “Atualizar” para procurar dispositivos HID.</p></div>
+        <div class="section-head compact"><div><label>HIDP_GETCAPS</label><h3>Capacidades das interfaces</h3></div><span class="muted">Windows · só leitura</span></div>
+        <div class="inline-meta"><span id="capability-summary">As capacidades HID serão consultadas durante a análise.</span><span class="chip">SEM REPORTS ENVIADOS</span></div>
+        <div id="hid-capabilities" class="pnp-list empty compact-empty"><p>Ainda não foi feita uma análise.</p></div>
+        <div class="notice info"><b>i</b><div><strong>Como interpretar estes dados</strong><p>Um relatório Output ou Feature disponível não prova que a interface controle LEDs. A página do fabricante (0xFFxx) continua sem significado conhecido até existir documentação do respetivo protocolo.</p></div></div>
         <div class="section-head compact"><div><label>WINDOWS PLUG AND PLAY</label><h3>Interfaces USB / HID</h3></div><span class="muted">Metadados do sistema</span></div>
         <div id="pnp-list" class="pnp-list empty compact-empty"><p>A informação PnP será apresentada após a análise.</p></div>
       </section>
@@ -83,13 +87,13 @@
       </section>
 
       <section class="page" id="page-diagnostics">
-        <div class="page-intro"><div><label>RELATÓRIOS TÉCNICOS</label><h2>Diagnóstico</h2><p>Recolhe dados úteis para investigar VID/PID, interfaces HID e os dois recetores USB do MCPWX.</p></div><button class="btn primary" id="export-diagnostics">Exportar relatório JSON</button></div>
+        <div class="page-intro"><div><label>RELATÓRIOS TÉCNICOS</label><h2>Diagnóstico</h2><p>Recolhe VID/PID, interfaces HID e capacidades de entrada/saída/Feature do recetor combinado MCPWXW.</p></div><button class="btn primary" id="export-diagnostics">Exportar relatório JSON</button></div>
         <div class="diagnostic-grid">
-          <article class="panel diagnostic-card"><b class="diag-icon cyan-art">⌘</b><h3>Enumeração HID</h3><p>VID, PID, fabricante, produto, interface, usage page e usage quando disponibilizados.</p><span class="pill success">Só leitura</span></article>
+          <article class="panel diagnostic-card"><b class="diag-icon cyan-art">⌘</b><h3>Capacidades HID</h3><p>HidP_GetCaps: tamanhos dos relatórios Input, Output e Feature, bem como contagens de capacidades.</p><span class="pill success">Só leitura</span></article>
           <article class="panel diagnostic-card"><b class="diag-icon violet-art">▣</b><h3>Windows PnP</h3><p>Classe, nome, estado e identificadores USB/HID resumidos. Números de série não são exportados.</p><span class="pill success">Só leitura</span></article>
           <article class="panel diagnostic-card"><b class="diag-icon green-art">⇩</b><h3>Exportação privada</h3><p>O relatório omite caminhos HID completos, IDs PnP integrais e números de série.</p><span class="pill success">Privacidade</span></article>
         </div>
-        <div class="notice info"><b>i</b><div><strong>Descritores HID completos ainda não são recolhidos</strong><p>A enumeração inicial não lê descritores binários nem Feature Reports. Esta capacidade exige uma etapa nativa específica e será adicionada apenas com testes adequados.</p></div></div>
+        <div class="notice info"><b>i</b><div><strong>Capacidades HID consultadas sem enviar relatórios</strong><p>O GafiGlow obtém dados preparsed do Windows e consulta HidP_GetCaps. Não exporta o caminho HID, não lê números de série e não envia relatórios Input, Output ou Feature. Os comprimentos e contagens não revelam, por si só, a finalidade de uma interface.</p></div></div>
         <article class="panel standalone"><div><h3>Utilitário independente para Windows</h3><p>Gera um relatório PnP diretamente a partir do PowerShell, sem abrir a aplicação.</p></div><code>npm run diagnose:windows</code></article>
       </section>
 
@@ -104,7 +108,7 @@
       </section>
 
       <section class="page" id="page-about">
-        <article class="panel about"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="about-logo"><label>GAFI TOOLS</label><h2>Gafi<span>Glow</span></h2><p class="about-sub">Advanced RGB Device Controller</p><p>Uma ferramenta independente para descobrir, analisar e gerir periféricos USB/HID. O objetivo é transformar dados reais do hardware em controlos úteis — sem fingir compatibilidade.</p><div class="about-meta"><span id="about-version">Versão 0.1.0</span><span>Windows 10/11 x64</span><span>GafiPro</span></div></article>
+        <article class="panel about"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="about-logo"><label>GAFI TOOLS</label><h2>Gafi<span>Glow</span></h2><p class="about-sub">Advanced RGB Device Controller</p><p>Uma ferramenta independente para descobrir, analisar e gerir periféricos USB/HID. O objetivo é transformar dados reais do hardware em controlos úteis — sem fingir compatibilidade.</p><div class="about-meta"><span id="about-version">Versão 0.1.2</span><span>Windows 10/11 x64</span><span>GafiPro</span></div></article>
         <div class="notice info"><b>i</b><div><strong>Projeto independente</strong><p>Mars Gaming é uma marca dos respetivos proprietários. O GafiGlow não é afiliado nem oficialmente apoiado pela Mars Gaming.</p></div></div>
       </section>
     </div>
