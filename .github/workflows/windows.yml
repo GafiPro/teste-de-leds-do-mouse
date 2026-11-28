@@ -32,6 +32,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GafiGlow-Windows-x64
-          path: dist/GafiGlow-0.1.0-Portable.exe
+          path: dist/GafiGlow-0.1.1-Portable.exe
           if-no-files-found: error
           retention-days: 14

@@ -7,7 +7,7 @@ GafiGlow is a desktop utility for discovering USB/HID peripherals, inspecting th
 
 ## Current development status
 
-**Version:** 0.1.0 · **Stage:** initial development
+**Version:** 0.1.1 · **Stage:** initial development
 
 The first version provides:
 - Read-only HID enumeration using [node-hid](https://github.com/node-hid/node-hid).
@@ -15,6 +15,7 @@ The first version provides:
 - A Gafi-family dark desktop interface inspired by GafiSpeak and GafiPresence.
 - Local colour previews and profile management.
 - JSON diagnostics and profile import/export.
+- Vendor-defined HID collections are labelled separately and displayed in hexadecimal.
 - No USB/HID output or feature reports.
 
 The owner's first diagnostic scan found a composite 2.4 GHz HID receiver using VID:PID `1EA7:0066` and product string `2.4G Mouse`. This ID is also documented for a different keyboard/mouse combo, so it is **not yet confirmed as a unique Mars Gaming MCPWX identifier**. Custom RGB control is not confirmed and remains disabled.
