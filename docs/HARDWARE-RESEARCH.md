@@ -26,7 +26,9 @@ The [MCPWX manual PDF](https://media.ldlc.com/bo/file/fiches/pdf/manuel/mars_gam
 
 For the mouse, the manual illustrates a three-position physical switch: power off, power on with lighting off, and power on with lighting on. It does not document a custom colour picker, a selectable static colour, or a software lighting protocol.
 
-There is a packaging/documentation discrepancy: the manual's contents list one wireless USB receiver, while the current official product page lists two adapters. The owner's diagnostic report currently shows one physical USB composite device with the 1EA7:0066 ID. We therefore need separate scans with each supplied receiver connected individually before deciding whether both adapters are represented.
+The owner has clarified that his MCPWXW pack contains **one physical USB receiver**, and that this single receiver communicates with both the keyboard and mouse. The diagnostic report agrees: Windows exposes one USB composite device with VID:PID 1EA7:0066 and separate logical HID collections for keyboard, mouse and related controls. These multiple HID collections are not separate USB adapters.
+
+The current official product page is inconsistent with this observed unit: it describes a dedicated USB channel for each peripheral and lists two wireless USB adapters in the box. The manual contents list one receiver. For this investigation, the owner's direct observation and the single composite device in the diagnostic report are the evidence for his actual pack. The product-page wording remains a documented discrepancy and must not override the hardware report.
 
 ## Owner's diagnostic report — 28 November 2026
 
@@ -83,18 +85,29 @@ The following IDs are not the 1EA7:0066 candidate and should not be attributed t
 | Can the mouse accept a user-selected static colour? | Not documented in the sources reviewed. | Unknown |
 | Can the keyboard accept a user-selected static colour? | Not documented; manufacturer describes rainbow breathing and brightness/on-off controls. | Unknown |
 | Is a custom lighting protocol available through the receiver? | Not established. | Unknown |
-| Does the owner's PC currently show two separate MCPWX receivers? | No: the report contains one 1EA7:0066 composite USB device. | High for this scan |
+| How many physical receivers are in the owner's MCPWXW pack? | One receiver, confirmed by the owner; the report shows one 1EA7:0066 composite USB device exposing both keyboard and mouse collections. | High |
 | Is USB-C a data connection or charge-only? | Not established by the available documentation. | Unknown |
 
 ## Required next investigation
 
-1. Confirm whether both supplied USB adapters are connected.
-2. Run separate read-only scans with only receiver A connected, then only receiver B connected, so that each adapter can be identified without ambiguity.
-3. Inspect the supplied package/manual and any manufacturer download locally.
-4. Add safe HID report-descriptor / capability inspection for the vendor-defined collections, without sending output or feature reports.
-5. Compare the descriptor structure against model-specific documentation or trusted code.
-6. Only if a documented, model-specific lighting command is found, design a reversible test with a clear recovery path.
+1. Keep the single combined USB receiver connected and capture the HID capability report in GafiGlow 0.1.2.
+2. Compare the Input, Output and Feature report lengths and capability counts for the standard collections and the vendor-defined 0xFFB5 / 0xFFBC collections.
+3. Check whether model-specific documentation or trusted source code describes those vendor-defined usages.
+4. Distinguish the presence of Output/Feature reports from proof of RGB control; these are only structural capabilities.
+5. Do not send any Output or Feature report until its exact meaning and format are supported by reliable, model-specific evidence.
 
 ## Safety boundary
 
 GafiGlow 0.1.0 performs enumeration only. It does not call HID `write`, `sendFeatureReport`, Windows `HidD_SetFeature` or `HidD_SetOutputReport`. No firmware or persistent device configuration is changed. The vendor-defined usage pages are recorded as unknown until their descriptors and semantics are documented.
+
+
+## GafiGlow 0.1.2 — Windows HID capability query
+
+The diagnostic build uses Windows SetupAPI to enumerate present HID interfaces and opens each interface with read access only. It calls HidD_GetPreparsedData and HidP_GetCaps to collect the top-level collection usage, Input/Output/Feature report byte lengths, and the number of input/output/feature button and value capability entries.
+
+Microsoft documents that HidP_GetCaps returns the HIDP_CAPS structure, including the three report lengths and capability counts:
+- [HidP_GetCaps](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/nf-hidpi-hidp_getcaps)
+- [HIDP_CAPS structure](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/ns-hidpi-_hidp_caps)
+- [Preparsed data](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/preparsed-data)
+
+This is not a raw report-descriptor dump and does not decode proprietary report fields. A non-zero Output or Feature report size on page 0xFFB5 or 0xFFBC is a lead for further documentation research, not proof of an RGB command. GafiGlow 0.1.2 still sends no HID Input, Output or Feature reports and does not change device state.
