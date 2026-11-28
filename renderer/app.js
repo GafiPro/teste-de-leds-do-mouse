@@ -6,7 +6,7 @@ const PAGE = {
   diagnostics: ["Diagnóstico", "REPORTS"], settings: ["Definições", "PREFERENCES"],
   about: ["Sobre", "ABOUT"]
 };
-const state = { scan: null, profiles: [], color: "#8175F5", version: "0.1.0" };
+const state = { scan: null, profiles: [], color: "#8175F5", version: "0.1.2" };
 const el = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -57,7 +57,18 @@ function renderHid() {
     return;
   }
   container.className = "device-list";
-  container.innerHTML = result.devices.map((d) => `<article class="hid-row"><div class="hid-badge">${d.classification.includes("Teclado") ? "▤" : d.classification.includes("Rato") ? "⌁" : d.vendorDefined ? "◈" : "⌘"}</div><div class="hid-main"><strong>${esc(d.product || "Dispositivo HID sem nome")}</strong><small>${esc(d.manufacturer || "Fabricante não reportado")} · ${esc(d.classification)}${d.vendorDefined ? " (finalidade desconhecida)" : ""}</small></div><div class="hid-meta">VID ${esc(d.vendorIdHex || "—")} / PID ${esc(d.productIdHex || "—")}<br>UP ${esc(d.usagePageHex || "—")} · U ${esc(d.usageHex || "—")} · IF ${esc(d.interfaceNumber ?? "—")}</div><span class="pill success">HID</span></article>`).join("");
+  const groups = new Map();
+  for (const device of result.devices) {
+    const key = (device.vendorIdHex || "unknown") + ":" + (device.productIdHex || "unknown");
+    groups.set(key, [...(groups.get(key) || []), device]);
+  }
+  const hasCombinedReceiver = [...groups.values()].some((items) =>
+    items.some((d) => d.classification.includes("Teclado")) && items.some((d) => d.classification.includes("Rato"))
+  );
+  const receiverNote = hasCombinedReceiver
+    ? '<div class="notice info"><b>i</b><div><strong>Recetor USB combinado identificado</strong><p>O mesmo VID/PID expõe coleções HID de teclado e rato. Estas linhas representam interfaces lógicas do mesmo recetor, não adaptadores USB separados.</p></div></div>'
+    : "";
+  container.innerHTML = receiverNote + result.devices.map((d) => `<article class="hid-row"><div class="hid-badge">${d.classification.includes("Teclado") ? "▤" : d.classification.includes("Rato") ? "⌁" : d.vendorDefined ? "◈" : "⌘"}</div><div class="hid-main"><strong>${esc(d.product || "Dispositivo HID sem nome")}</strong><small>${esc(d.manufacturer || "Fabricante não reportado")} · ${esc(d.classification)}${d.vendorDefined ? " (finalidade desconhecida)" : ""}</small></div><div class="hid-meta">VID ${esc(d.vendorIdHex || "—")} / PID ${esc(d.productIdHex || "—")}<br>UP ${esc(d.usagePageHex || "—")} · U ${esc(d.usageHex || "—")} · IF ${esc(d.interfaceNumber ?? "—")}</div><span class="pill success">HID</span></article>`).join("");
 }
 function renderPnp() {
   const result = state.scan?.pnp, container = el("pnp-list");
@@ -70,12 +81,51 @@ function renderPnp() {
   container.className = "pnp-list";
   container.innerHTML = result.devices.map((d) => `<article class="pnp-row"><strong>${esc(d.name)}</strong><small>${esc(d.class || "Classe desconhecida")} · ${esc(d.status)}<br>${esc(d.vendorIdHex || "VID —")} / ${esc(d.productIdHex || "PID —")} ${esc(d.interface || "")}</small></article>`).join("");
 }
+function renderHidCapabilities() {
+  const result = state.scan?.hidCapabilities;
+  const container = el("hid-capabilities");
+  const summaryNode = el("capability-summary");
+  if (!container || !summaryNode || !state.scan) return;
+  if (!result?.available) {
+    container.className = "pnp-list empty compact-empty";
+    container.innerHTML = "<p>" + esc(result?.error || result?.note || "A consulta nativa de capacidades HID não está disponível.") + "</p>";
+    summaryNode.textContent = "Consulta HIDP_GetCaps indisponível.";
+    return;
+  }
+  const interfaces = Array.isArray(result.interfaces) ? result.interfaces : [];
+  const summary = result.summary || {};
+  summaryNode.textContent = "Interfaces consultadas: " + (summary.readableCount || 0) + "/" + (summary.interfaceCount || interfaces.length) +
+    " · Páginas de fabricante: " + (summary.vendorDefinedCount || 0) +
+    " · Vendor Output: " + (summary.vendorDefinedWithOutputReportsCount || 0) +
+    " · Vendor Feature: " + (summary.vendorDefinedWithFeatureReportsCount || 0);
+  if (!interfaces.length) {
+    container.className = "pnp-list empty compact-empty";
+    container.innerHTML = "<p>O Windows não devolveu interfaces HID para inspecionar nesta análise.</p>";
+    return;
+  }
+  container.className = "pnp-list";
+  container.innerHTML = interfaces.map((item) => {
+    const readable = item.capabilitiesRead === true;
+    const vendor = item.vendorDefined === true;
+    const reportLine = readable
+      ? "Input " + (Number(item.inputReportByteLength) || 0) + " B · Output " + (Number(item.outputReportByteLength) || 0) + " B · Feature " + (Number(item.featureReportByteLength) || 0) + " B"
+      : esc(item.error || "Capacidades indisponíveis");
+    const outputCaps = (Number(item.numberOutputButtonCaps) || 0) + (Number(item.numberOutputValueCaps) || 0);
+    const featureCaps = (Number(item.numberFeatureButtonCaps) || 0) + (Number(item.numberFeatureValueCaps) || 0);
+    const countsLine = readable ? "Caps Output: " + outputCaps + " · Caps Feature: " + featureCaps : "Interface " + esc(item.interfaceNumber ?? "—");
+    const label = vendor ? "Fabricante · significado desconhecido" : (readable ? "Capacidades lidas" : "Não lida");
+    const pill = vendor ? "pending" : (readable ? "success" : "neutral");
+    return '<article class="pnp-row"><strong>' + esc(item.product || "Interface HID") + " · " + esc(item.vendorIdHex || "VID —") + " / " + esc(item.productIdHex || "PID —") + " · " + esc(item.usagePageHex || "UP —") +
+      '</strong><small>' + reportLine + "<br>" + countsLine + " · Interface " + esc(item.interfaceNumber ?? "—") +
+      '</small><span class="pill ' + pill + '">' + label + "</span></article>";
+  }).join("");
+}
 async function scan() {
   const buttons = ["top-scan","side-scan","devices-scan"].map(el).filter(Boolean);
   buttons.forEach((b) => { b.disabled = true; b.dataset.label = b.textContent; b.textContent = "A analisar…"; });
   try {
     state.scan = await window.gafiglow.scanDevices();
-    renderDashboard(); renderHid(); renderPnp();
+    renderDashboard(); renderHid(); renderPnp(); renderHidCapabilities();
     el("scan-time").textContent = `Última análise: ${new Date(state.scan.scannedAt).toLocaleString("pt-PT")}`;
     notify(state.scan.hid.available ? `Análise concluída: ${state.scan.hid.count} interfaces HID.` : "A enumeração HID não está disponível.", !state.scan.hid.available);
   } catch (error) { notify(`Erro na análise: ${error.message}`, true); }
