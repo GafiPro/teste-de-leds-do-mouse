@@ -6,7 +6,7 @@ const path = require("node:path");
 const os = require("node:os");
 const { randomUUID } = require("node:crypto");
 const { enumerateHidDevices, inspectWindowsHidCapabilities } = require("./src/hid/adapter.cjs");
-const { summarizeHidCapabilities } = require("./src/hid/capabilities.cjs");
+const { summarizeHidCapabilities, getKnownProtocolHint } = require("./src/hid/capabilities.cjs");
 const { enumerateWindowsPnpDevices } = require("./src/usb/windows-pnp.cjs");
 const { DEFAULT_PROFILES, normalizeProfile, isValidProfile } = require("./src/profiles/profile-utils.cjs");
 
@@ -40,8 +40,10 @@ async function scanDevices() {
     enumerateWindowsPnpDevices(),
     inspectWindowsHidCapabilities()
   ]);
+  const rawInterfaces = Array.isArray(rawHidCapabilities?.interfaces) ? rawHidCapabilities.interfaces : [];
   const hidCapabilities = {
     ...rawHidCapabilities,
+    interfaces: rawInterfaces.map((item) => ({ ...item, protocolHint: getKnownProtocolHint(item) })),
     summary: summarizeHidCapabilities(rawHidCapabilities)
   };
   return { scannedAt: new Date().toISOString(), mode: "read-only", hid, pnp, hidCapabilities };
