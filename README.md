@@ -7,7 +7,7 @@ GafiGlow is a desktop utility for discovering USB/HID peripherals, inspecting th
 
 ## Current development status
 
-**Version:** 0.1.1 · **Stage:** initial development
+**Version:** 0.1.2 · **Stage:** initial development
 
 The first version provides:
 - Read-only HID enumeration using [node-hid](https://github.com/node-hid/node-hid).
@@ -16,13 +16,14 @@ The first version provides:
 - Local colour previews and profile management.
 - JSON diagnostics and profile import/export.
 - Vendor-defined HID collections are labelled separately and displayed in hexadecimal.
-- No USB/HID output or feature reports.
+- Windows HIDP_GetCaps inspection reports Input/Output/Feature report lengths and capability counts in read-only mode.
+- No USB/HID Input, Output or Feature reports are sent.
 
 The owner's first diagnostic scan found a composite 2.4 GHz HID receiver using VID:PID `1EA7:0066` and product string `2.4G Mouse`. This ID is also documented for a different keyboard/mouse combo, so it is **not yet confirmed as a unique Mars Gaming MCPWX identifier**. Custom RGB control is not confirmed and remains disabled.
 
 ## Hardware notes
 
-The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The current page lists two wireless adapters, while the manual contents list one receiver. The owner's first diagnostic scan showed one composite `1EA7:0066` receiver with both keyboard and mouse HID collections. See [hardware research](docs/HARDWARE-RESEARCH.md) for the discrepancy, evidence and next tests.
+The official [Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) advertises rainbow breathing keyboard backlighting and RGB mouse lighting. The owner confirms that his MCPWXW pack has one physical USB receiver shared by the keyboard and mouse; the first scan shows one composite `1EA7:0066` device with both sets of HID collections. The product page's wording and listed contents differ from this unit, so the discrepancy is recorded rather than assumed away. See [hardware research](docs/HARDWARE-RESEARCH.md).
 
 ## Requirements
 
@@ -85,3 +86,8 @@ GafiGlow is an independent GafiPro project. Mars Gaming and all product names re
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+### New in 0.1.2
+
+The Windows diagnostic scan additionally reads HID collection capability metadata through HidD_GetPreparsedData and HidP_GetCaps. It displays Input, Output and Feature report byte lengths and their capability counts, including for vendor-defined usages 0xFFB5 and 0xFFBC. This is read-only metadata; it does not send any HID report and does not prove RGB control.
