@@ -12,6 +12,16 @@ A standard HID interface can support input, output and feature reports, but the 
 
 The Microsoft [HID API documentation](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-api) distinguishes device discovery, data movement and report interpretation. It lists APIs such as `HidD_GetAttributes`, `HidD_GetPreparsedData`, `HidD_SetFeature` and `HidD_SetOutputReport`. GafiGlow currently uses discovery only.
 
+## Known 1EA7 receiver protocol hint
+
+The 0.1.2 diagnostic report showed 1EA7:0066 and 1EA7:0064, each with a vendor-defined 0xFFB5:0x0001 collection and 8-byte Input/Output report lengths. Public HID descriptor data for 1EA7:0064 identifies Report ID 0xB5 with seven data bytes. Public implementations for the 1EA7:0064/0066 family use this collection for a mouse status/battery protocol; the available implementation documents status polling and a status heartbeat, not RGB commands.
+
+GafiGlow 0.1.3 adds a protocol hint for this exact VID/PID/Usage combination. It is an informational label only. It does not construct or send the status request, and it does not enable any lighting writes. The related-device evidence must not be mistaken for proof of the exact Mars Gaming firmware protocol.
+
+References:
+- HIDAPI discussion showing the 1EA7:0064 report descriptor: https://github.com/libusb/hidapi/discussions/593
+- Battery Hub implementation and receiver-family note: https://github.com/battery-hub/battery-hub/blob/main/src/main/hid/drivers/table.js
+
 ## node-hid
 
 Reference: https://github.com/node-hid/node-hid
