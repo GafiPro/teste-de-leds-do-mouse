@@ -6,8 +6,8 @@
 - Removed the incorrect instruction to scan one adapter at a time; the owner must keep both connected.
 - Updated the hardware assessment: keyboard is FRGB/rainbow breathing; mouse has RGB, but no model-specific software colour protocol is documented.
 - Added the keyboard's documented Fn + Insert lighting/brightness and off control to the research notes.
-- Clarified that the 1EA7 FF B5 collection is associated in public implementations with generic mouse status/battery, not a confirmed RGB command.
-- Clarified that FF BC is Input-only in the owner's report and remains unidentified.
+- Clarified that the 1EA7 0xFFB5 collection is associated in public implementations with generic mouse status/battery, not a confirmed RGB command.
+- Clarified that 0xFFBC is Input-only in the owner's report and remains unidentified.
 - Updated the interface wording so the on-screen colour picker is clearly labelled as a preview and not a hardware control.
 - Kept HID communication read-only; no Output or Feature reports are sent.
 
