@@ -5,7 +5,8 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const os = require("node:os");
 const { randomUUID } = require("node:crypto");
-const { enumerateHidDevices } = require("./src/hid/adapter.cjs");
+const { enumerateHidDevices, inspectWindowsHidCapabilities } = require("./src/hid/adapter.cjs");
+const { summarizeHidCapabilities } = require("./src/hid/capabilities.cjs");
 const { enumerateWindowsPnpDevices } = require("./src/usb/windows-pnp.cjs");
 const { DEFAULT_PROFILES, normalizeProfile, isValidProfile } = require("./src/profiles/profile-utils.cjs");
 
@@ -34,11 +35,16 @@ async function writeProfiles(profiles) {
 }
 
 async function scanDevices() {
-  const [hid, pnp] = await Promise.all([
+  const [hid, pnp, rawHidCapabilities] = await Promise.all([
     enumerateHidDevices(),
-    enumerateWindowsPnpDevices()
+    enumerateWindowsPnpDevices(),
+    inspectWindowsHidCapabilities()
   ]);
-  return { scannedAt: new Date().toISOString(), mode: "read-only", hid, pnp };
+  const hidCapabilities = {
+    ...rawHidCapabilities,
+    summary: summarizeHidCapabilities(rawHidCapabilities)
+  };
+  return { scannedAt: new Date().toISOString(), mode: "read-only", hid, pnp, hidCapabilities };
 }
 
 function registerIpcHandlers() {
