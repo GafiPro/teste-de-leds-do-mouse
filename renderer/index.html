@@ -13,7 +13,7 @@
 <body>
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="brand"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="brand-logo"><div><div class="brand-name">Gafi<span>Glow</span></div><div class="brand-caption">ADVANCED RGB CONTROLLER</div></div></div>
+    <div class="brand"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="brand-logo"><div><div class="brand-name">Gafi<span>Glow</span></div><div class="brand-caption">HARDWARE & RGB RESEARCH</div></div></div>
     <div class="side-label">WORKSPACE</div>
     <nav class="nav" aria-label="Navegação">
       <button class="nav-item active" data-page="dashboard"><b>⌂</b>Dashboard</button>
@@ -26,7 +26,7 @@
     <nav class="nav"><button class="nav-item" data-page="settings"><b>⚙</b>Definições</button><button class="nav-item" data-page="about"><b>ⓘ</b>Sobre</button></nav>
     <div class="side-spacer"></div>
     <div class="side-status"><div class="status-title"><i id="status-dot"></i><strong id="status-text">A aguardar análise</strong></div><p id="status-note">A deteção é feita em modo de leitura.</p><button id="side-scan" class="side-scan">Procurar dispositivos <span>↗</span></button></div>
-    <div class="side-footer"><span class="footer-mark">G</span>Gafi Tools <small id="app-version">v0.1.3</small></div>
+    <div class="side-footer"><span class="footer-mark">G</span>Gafi Tools <small id="app-version">v0.1.4</small></div>
   </aside>
 
   <main class="main">
@@ -34,7 +34,7 @@
     <div class="content">
       <section class="page active" id="page-dashboard">
         <div class="welcome">
-          <div><p class="eyebrow">CONTROLO E DIAGNÓSTICO</p><h2>Os teus periféricos,<br><em>sob observação.</em></h2><p>Descobre o que está ligado, consulta as capacidades HID e prepara os teus perfis de iluminação.</p></div>
+          <div><p class="eyebrow">CONTROLO E DIAGNÓSTICO</p><h2>Os teus periféricos,<br><em>sob observação.</em></h2><p>Descobre o que está ligado, consulta as capacidades HID e guarda pré-visualizações e consulta o suporte real do hardware.</p></div>
           <div class="orb"><span class="orb-ring one"></span><span class="orb-ring two"></span><b>G</b></div>
         </div>
         <div class="stats">
@@ -47,7 +47,7 @@
           <article class="device-card"><div class="device-art">⌁</div><div><small>RATO GAMING</small><h4>Mars Gaming MCPWXW</h4><p>À espera de identificação USB</p></div><span class="pill pending">Por analisar</span></article>
           <article class="device-card"><div class="device-art cyan-art">▤</div><div><small>TECLADO</small><h4>Mars Gaming MCPWXW</h4><p>À espera de identificação USB</p></div><span class="pill pending">Por analisar</span></article>
         </div>
-        <div class="notice info"><b>i</b><div><strong>Controlo RGB ainda não confirmado</strong><p>A aplicação não envia comandos de iluminação. Primeiro precisamos de identificar os dois recetores e conhecer o protocolo real dos periféricos.</p></div></div>
+        <div class="notice info"><b>i</b><div><strong>Controlo RGB ainda não confirmado</strong><p>O fabricante anuncia teclado FRGB e rato RGB, mas não documenta seleção de cores por software. O GafiGlow mantém a aplicação em pré-visualização até existir um protocolo confirmado.</p></div></div>
       </section>
 
       <section class="page" id="page-devices">
@@ -57,13 +57,13 @@
         <div class="section-head compact"><div><label>HIDP_GETCAPS</label><h3>Capacidades das interfaces</h3></div><span class="muted">Windows · só leitura</span></div>
         <div class="inline-meta"><span id="capability-summary">As capacidades HID serão consultadas durante a análise.</span><span class="chip">SEM REPORTS ENVIADOS</span></div>
         <div id="hid-capabilities" class="pnp-list empty compact-empty"><p>Ainda não foi feita uma análise.</p></div>
-        <div class="notice info"><b>i</b><div><strong>Como interpretar estes dados</strong><p>Um relatório Output ou Feature disponível não prova que a interface controle LEDs. No recetor 1EA7:0064/0066, a coleção 0xFFB5 está associada publicamente a estado/bateria, não a RGB. As restantes páginas continuam por identificar.</p></div></div>
+        <div class="notice info"><b>i</b><div><strong>Como interpretar estes dados</strong><p>A análise detetou 1EA7:0066 e 1EA7:0064 com os dois recetores ligados. A Mars Gaming indica canais USB dedicados para teclado e rato: mantém ambos ligados. A coleção 0xFFB5 está associada publicamente a estado/bateria; 0xFFBC continua sem função identificada.</p></div></div>
         <div class="section-head compact"><div><label>WINDOWS PLUG AND PLAY</label><h3>Interfaces USB / HID</h3></div><span class="muted">Metadados do sistema</span></div>
         <div id="pnp-list" class="pnp-list empty compact-empty"><p>A informação PnP será apresentada após a análise.</p></div>
       </section>
 
       <section class="page" id="page-rgb">
-        <div class="page-intro"><div><label>ILUMINAÇÃO</label><h2>Controlo RGB</h2><p>Pré-visualiza cores e guarda preferências locais. O envio para o hardware permanece bloqueado até confirmação do protocolo.</p></div><span class="chip warning">HARDWARE NÃO VALIDADO</span></div>
+        <div class="page-intro"><div><label>ILUMINAÇÃO</label><h2>Controlo RGB</h2><p>Pré-visualiza cores e guarda preferências locais. Ainda não foi encontrada documentação de controlo RGB por software para o MCPWXW.</p></div><span class="chip warning">HARDWARE NÃO VALIDADO</span></div>
         <div class="rgb-grid">
           <article class="panel color-panel"><div class="panel-heading"><div><label>PRÉ-VISUALIZAÇÃO LOCAL</label><h3>Cor personalizada</h3></div><span class="preview-tag">PREVIEW</span></div>
             <div class="color-stage" id="color-stage"><div class="mouse-preview"><span class="wheel"></span><span class="mouse-seam"></span><span class="mouse-light left"></span><span class="mouse-light right"></span></div></div>
@@ -72,8 +72,8 @@
             <button class="btn secondary full" id="save-color">Guardar como perfil</button>
           </article>
           <article class="panel capability"><label>CAPACIDADES DO HARDWARE</label><h3>O que sabemos até agora</h3>
-            <div class="cap-item"><b>◉</b><div><strong>Rato MCPWX</strong><p>RGB anunciado pelo fabricante. Seleção de cor por software ainda não documentada.</p></div><span class="pill pending">Por validar</span></div>
-            <div class="cap-item"><b>⌨</b><div><strong>Teclado MCPWX</strong><p>Iluminação rainbow breathing. Cor fixa personalizada não confirmada.</p></div><span class="pill pending">Por validar</span></div>
+            <div class="cap-item"><b>◉</b><div><strong>Rato MCPWX</strong><p>RGB anunciado pelo fabricante. Não foi encontrada documentação de seleção de cor por software.</p></div><span class="pill pending">Por validar</span></div>
+            <div class="cap-item"><b>⌨</b><div><strong>Teclado MCPWX</strong><p>FRGB com efeito rainbow breathing. O manual descreve controlo físico da iluminação com Fn + Insert, mas não seleção de uma cor personalizada.</p></div><span class="pill pending">Por validar</span></div>
             <div class="notice warn"><b>!</b><div><strong>Pré-visualização não é controlo físico</strong><p>Alterar a cor aqui só muda a representação no ecrã. Não envia qualquer comando aos periféricos.</p></div></div>
             <button class="btn disabled full" disabled>Aplicar no dispositivo <small>Bloqueado</small></button>
           </article>
@@ -108,7 +108,7 @@
       </section>
 
       <section class="page" id="page-about">
-        <article class="panel about"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="about-logo"><label>GAFI TOOLS</label><h2>Gafi<span>Glow</span></h2><p class="about-sub">Advanced RGB Device Controller</p><p>Uma ferramenta independente para descobrir, analisar e gerir periféricos USB/HID. O objetivo é transformar dados reais do hardware em controlos úteis — sem fingir compatibilidade.</p><div class="about-meta"><span id="about-version">Versão 0.1.3</span><span>Windows 10/11 x64</span><span>GafiPro</span></div></article>
+        <article class="panel about"><img src="../assets/logo/gafiglow-icon.svg" alt="" class="about-logo"><label>GAFI TOOLS</label><h2>Gafi<span>Glow</span></h2><p class="about-sub">Advanced RGB Device Controller</p><p>Uma ferramenta independente para descobrir, analisar e gerir periféricos USB/HID. O objetivo é transformar dados reais do hardware em controlos úteis — sem fingir compatibilidade.</p><div class="about-meta"><span id="about-version">Versão 0.1.4</span><span>Windows 10/11 x64</span><span>GafiPro</span></div></article>
         <div class="notice info"><b>i</b><div><strong>Projeto independente</strong><p>Mars Gaming é uma marca dos respetivos proprietários. O GafiGlow não é afiliado nem oficialmente apoiado pela Mars Gaming.</p></div></div>
       </section>
     </div>
