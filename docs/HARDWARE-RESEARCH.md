@@ -1,134 +1,103 @@
 # Hardware research — Mars Gaming MCPWXW
 
 **Last checked:** 28 November 2026  
-**Target:** the white colour variant of the Mars Gaming MCPWX 3-in-1 combo.
+**Target:** white variant MCPWXW of the Mars Gaming MCPWX 3-in-1 combo.
 
-This document separates manufacturer-published facts from observations from the owner's computer and third-party compatibility evidence.
+This document distinguishes manufacturer-published facts, observations from the owner's computer and evidence from related generic receivers. A match on VID/PID alone does not identify a retail model or prove that two firmware revisions share a protocol.
 
-## Confirmed from the manufacturer
+## 1. What Mars Gaming publishes
 
-The [official Mars Gaming MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) offers the product in white and black. The product page describes:
+The [official MCPWX product page](https://marsgaming.eu/pt/combos/mcpwx) describes:
 
-- A full-size wireless keyboard with **rainbow breathing backlighting**.
-- A wireless gaming mouse with **RGB lighting**, a 79 g weight and 800 / 1600 / 3200 DPI settings.
-- **DualPro Link 2.4GPRO** wireless operation. The current product page says each peripheral has its own dedicated USB channel and lists two wireless USB adapters in the box.
-- A 360 × 260 mm mouse mat with a rainbow design and nanotextile / anti-slip rubber construction.
+- A full-size keyboard with **FRGB** lighting and a **rainbow breathing** effect.
+- A separate wireless RGB mouse with its own 2.4 GHz USB receiver.
+- **DualPro Link 2.4GPRO**: the page says each peripheral uses its own dedicated USB channel.
+- Two wireless USB adapters included in the box.
+- Mouse DPI settings of 800 / 1600 / 3200.
 
-The manufacturer's specification table lists six mouse buttons. This agrees with counting the four labelled mouse buttons, the scroll-wheel click and the DPI button.
+The [MCPWX manual](https://media.ldlc.com/bo/file/fiches/pdf/manuel/mars_gaming/MCPWX_MANUAL.pdf) shows the keyboard lighting shortcut **Fn + Insert**: one press controls the lighting/brightness and a second press switches the lighting off. It does not document a custom static-colour picker or a PC lighting utility. The manual also shows the mouse's physical power switch; it does not document a software colour command.
 
-The page calls the lighting "FRGB" in its specifications, while the feature description identifies rainbow breathing on the keyboard and RGB on the mouse. Neither phrase, on its own, proves that arbitrary colours can be selected by software.
+**Manufacturer evidence does not establish that the keyboard or mouse supports user-selected colours through Windows software.** "FRGB" and "RGB" describe the lighting, not a software protocol.
 
-## Manufacturer manual: controls and a documentation discrepancy
+## 2. Physical adapters and the owner's instructions
 
-The [MCPWX manual PDF](https://media.ldlc.com/bo/file/fiches/pdf/manuel/mars_gaming/MCPWX_MANUAL.pdf) describes the keyboard lighting control as:
-- Fn + Insert once: lighting on / brightness control.
-- Fn + Insert twice: lighting off.
+The owner confirms that the MCPWXW box contains **two physical USB adapters**. This matches the official product page, which says the keyboard and mouse have their own dedicated USB channels.
 
-For the mouse, the manual illustrates a three-position physical switch: power off, power on with lighting off, and power on with lighting on. It does not document a custom colour picker, a selectable static colour, or a software lighting protocol.
+The owner also tested removing the adapter that had been in use: the peripherals stopped responding even though the other adapter remained connected. Therefore:
 
-The owner has now confirmed that his MCPWXW pack contains **two physical USB adapters**: one was already connected, and a second was stored inside the mouse. He also confirmed that **one adapter alone is sufficient for the keyboard and mouse to work together**. The first diagnostic report shows exactly that arrangement: one connected 1EA7:0066 composite USB device exposing separate logical HID collections for keyboard, mouse and related controls. These multiple HID collections are not separate physical adapters.
+- **Keep both USB adapters connected.**
+- Do not ask the owner to unplug either adapter for isolated scans.
+- Do not assume either adapter is a spare or interchangeable with the other.
 
-The official product page lists two adapters and describes dedicated 2.4 GHz channels, while the manual's contents list one receiver. The owner's physical inspection now confirms that two adapters were supplied, and his use confirms that one receiver can serve both peripherals. The follow-up GafiGlow 0.1.2 scan now detects both 1EA7:0066 and 1EA7:0064 at the same time. The 0066 unit exposes keyboard and mouse collections; the 0064 unit exposes a mouse collection and a vendor-defined collection. This is consistent with two adapters being present, but the scan alone cannot map each physical adapter to its role. A one-at-a-time scan is still needed.
+The latest scan was collected with both adapters connected. It detected both 1EA7:0066 and 1EA7:0064. The report does not include physical USB port topology or a reliable mapping from each physical adapter to its retail role. It is not safe to infer that mapping from the VID/PID alone.
 
-## Owner's diagnostic report — 28 November 2026
+## 3. Owner's GafiGlow 0.1.3 report — 28 November 2026
 
-The GafiGlow 0.1.0 report was collected on Windows 10 x64 (build 10.0.19045). It reported 10 HID collections and 26 Windows PnP entries.
+Windows 10 x64, build 10.0.19045. The report contains 9 HID collections and 22 Windows PnP entries.
 
-### Main candidate: 1EA7:0066
+### HID collections
 
-Six HID collections in the report use **VID:PID 1EA7:0066** and the product string **"2.4G Mouse"**:
-
-| Interface | Usage page | Usage | Windows / HID interpretation |
-| --- | --- | --- | --- |
-| MI_00 | 0x0001 (Generic Desktop) | 0x0006 | Keyboard |
-| MI_01 | 0x0001 (Generic Desktop) | 0x0002 | Mouse |
-| MI_01 | 0x0001 (Generic Desktop) | 0x0080 | System-control collection |
-| MI_01 | 0x000C (Consumer) | 0x0001 | Consumer-control collection |
-| MI_01 | 0xFFB5 | 0x0001 | Vendor-defined HID collection |
-| MI_01 | 0xFFBC | 0x0088 | Vendor-defined HID collection |
-
-Windows PnP also reports a USB composite device with VID:PID 1EA7:0066 and child nodes including keyboard, mouse and vendor-defined HID interfaces.
-
-**Important:** this identifies a composite 2.4 GHz receiver/interface set, not the Mars Gaming retail model with certainty. The manufacturer string in the report is "(Standard system devices)", which is a Windows driver label, not a confirmed manufacturer identity.
-
-### Follow-up diagnostic — GafiGlow 0.1.2
-
-The owner's 0.1.2 report now enumerates **both** receiver IDs in the same scan:
-
-| VID:PID | Collections observed | Interpretation |
+| VID:PID | Collections in the report | Notes |
 | --- | --- | --- |
-| 1EA7:0066 | Keyboard (MI_00), mouse, system/consumer controls, 0xFFB5:0x0001, 0xFFBC:0x0088 | Composite keyboard + mouse receiver |
-| 1EA7:0064 | Mouse, 0xFFB5:0x0001 | Additional mouse-style receiver |
-| 058F:6364 | Vendor-defined HID + mass-storage device | Unrelated device; do not attribute it to the combo |
+| 1EA7:0066 | Keyboard, mouse, system control, consumer control, FF B5:0001, FF BC:0088 | The report exposes six logical HID collections for this ID. |
+| 1EA7:0064 | Mouse, FF B5:0001 | The report exposes two logical HID collections for this ID. |
+| 058F:6364 | Vendor-defined HID + mass-storage device | Windows calls this "Mass Storage Device"; no evidence links it to the MCPWXW. Treat it as unrelated. |
 
-The Windows capability query found 9 HID interfaces in total, of which 6 were readable. Four were vendor-defined; exactly two vendor-defined interfaces had Output reports. Both are the 0xFFB5:0x0001 collections, one on each 1EA7 PID. Each exposes 8-byte Input and 8-byte Output reports, with no Feature reports. Some other collections returned Win32 error 5 when opened for read access; this is an access limitation, not evidence of a fault.
+The 1EA7:0066 keyboard and mouse entries are logical HID collections reported by Windows. They do not prove that the two physical USB adapters are one device.
 
-**Important protocol discovery:** a public HID descriptor for 1EA7:0064 shows a report ID 0xB5 followed by seven data bytes in both directions (8 bytes total). Public software implementations for the 1EA7:0064/0066 receiver family use the 0xFFB5:0x0001 collection for a status/battery protocol. One implementation documents a status-page read and an unsolicited status heartbeat; it does not document RGB control. This makes the 0xFFB5 output report a poor RGB candidate: its existence is real, but the available evidence points to status/battery, not lighting. This is evidence from related generic receiver hardware, **not proof that every Mars Gaming firmware revision behaves identically**.
+### HID capabilities
 
-The 0xFFBC:0x0088 collection on 1EA7:0066 exposes only a 2-byte Input report and no Output or Feature report in this scan. Its meaning remains unknown and it is not currently a candidate for sending lighting commands.
+The read-only HidP_GetCaps scan found 9 interfaces:
 
-### Public USB-ID and research match
+- 6 interfaces could be opened and inspected.
+- 4 of the inspected interfaces are vendor-defined.
+- Exactly 2 vendor-defined interfaces advertise Output reports; both are 1EA7:0064/0066 FF B5:0001 collections.
+- Each FF B5:0001 collection has 8-byte Input and 8-byte Output report lengths, and no Feature report.
+- FF BC:0088 on 1EA7:0066 has a 2-byte Input report and no Output or Feature report.
+- Three interfaces could not be opened for read access (Win32 error 5). This is an access limitation, not evidence that the hardware is faulty.
 
-The USB ID registry associates VID 1EA7 with SHARKOON Technologies GmbH and lists PID 0066 as the Mediatrack Edge Mini Keyboard. That association is not a reliable retail-model identification on its own.
+The report explicitly says readOnly=true and reportsSent=false.
 
-A University of Tartu master's thesis, *Radio Based Analysis of Wireless Mice and Keyboards using Proprietary Protocols* (2025), documents a different Qware Nottingham wireless keyboard/mouse combo whose USB receiver reports the same:
-- VID 0x1EA7;
-- PID 0x0066;
-- product string "2.4G Mouse";
-- mouse and keyboard HID interfaces.
+## 4. What the vendor-defined pages mean (and do not mean)
 
-The thesis explicitly notes that the USB ID labels do not match the Qware retail device, and suggests that the devices may share an RF chip. This is strong evidence that 1EA7:0066 is a reused/generic receiver identity, but it does **not** prove that the Qware and Mars devices share firmware, radio protocol, or lighting support.
+### 1EA7:0064/0066, Usage Page 0xFFB5, Usage 0x0001
 
-The thesis documents the receiver's standard mouse/keyboard HID collections. It does not establish that the vendor-defined collections (0xFFB5 and 0xFFBC) are RGB controls.
+A public HID descriptor for 1EA7:0064 shows Report ID 0xB5 and seven data bytes in each direction (8 bytes including the report ID).
 
-## Other devices in the owner's report
+The open-source [BatteryHub project](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) lists Fantech Raigor III and other generic "2.4G Mouse" devices using 1EA7:0066 / 1EA7:0064, and describes this collection as a mouse status/battery protocol. The [HIDAPI discussion](https://github.com/libusb/hidapi/discussions/593) independently shows the 1EA7:0064 descriptor.
 
-The following IDs are not the 1EA7:0066 candidate and should not be attributed to the MCPWX without separate evidence:
+This is strong evidence that the FF B5 Output report is **not an RGB command channel**. It is related-device evidence, not proof that every Mars Gaming firmware revision is identical. No public RGB command for this collection was found.
 
-- **046D:C542** — Logitech Wireless Receiver.
-- **054C:0CE6** — Sony DualSense Wireless Controller.
-- **058F:6364** — a device reported by Windows as "Mass Storage Device".
+### 1EA7:0066, Usage Page 0xFFBC, Usage 0x0088
 
-## Current evidence table
+The owner's report exposes only a 2-byte Input report for this collection. It has no Output or Feature report in the current capability scan. Its meaning remains unknown, and it is not a supported lighting-control candidate.
 
-| Question | Current finding | Confidence |
-| --- | --- | --- |
-| Is the MCPWX mouse RGB-lit? | Yes, the manufacturer advertises RGB lighting. | High |
-| Does the MCPWX keyboard have rainbow lighting? | Yes, rainbow breathing backlighting is advertised. | High |
-| Does the owner's PC expose a likely 2.4 GHz combo receiver? | Yes: 1EA7:0066, product string "2.4G Mouse", with mouse and keyboard interfaces. | High |
-| Is 1EA7:0066 unique to the Mars MCPWX? | No; the same ID/string/interface combination is documented for another retail combo. | High |
-| Is 0xFFB5 an RGB channel? | Public implementations for the 1EA7:0064/0066 family use it for status/battery; no RGB command is documented. | Strong evidence against treating it as RGB, but exact Mars firmware not independently confirmed |
-| Is 0xFFBC an RGB channel? | Only a 2-byte Input report was observed; no Output or Feature report. Meaning remains unknown. | Low |
-| Can the mouse accept a user-selected static colour? | Not documented in the sources reviewed. | Unknown |
-| Can the keyboard accept a user-selected static colour? | Not documented; manufacturer describes rainbow breathing and brightness/on-off controls. | Unknown |
-| Is a custom lighting protocol available through the receiver? | Not established. | Unknown |
-| How many physical USB adapters are in the owner's MCPWXW pack? | Two adapters: the second was stored inside the mouse. One adapter alone is sufficient for keyboard and mouse. The 0.1.2 scan saw both 1EA7:0066 and 1EA7:0064 simultaneously; the physical-to-ID mapping still needs an isolated scan. | High for physical count and one-receiver operation; medium for ID mapping |
-| Is USB-C a data connection or charge-only? | Not established by the available documentation. | Unknown |
+## 5. Current RGB support assessment
 
-## Required next investigation
+| Capability | Evidence-based status |
+| --- | --- |
+| MCPWXW keyboard has lighting | Confirmed by the manufacturer. |
+| Keyboard effect is rainbow breathing / FRGB | Confirmed by the manufacturer. |
+| Keyboard physical lighting shortcut | Manual documents Fn + Insert for lighting/brightness and off. |
+| User-selected static keyboard colour through software | Not documented; not confirmed. |
+| MCPWXW mouse has RGB lighting | Confirmed by the manufacturer. |
+| User-selected mouse colour through software | Not documented; not confirmed. |
+| FF B5 is an RGB channel | No; public related-device implementations use it for status/battery, and no RGB command is documented. |
+| FF BC is an RGB channel | Unknown; the scan shows Input only. |
+| A model-specific RGB command over either receiver | Not established. |
 
-1. Run two isolated scans: first with only the adapter already known to connect keyboard and mouse, then with only the adapter found inside the mouse. Export both reports so we can map 1EA7:0066 and 1EA7:0064 to the physical adapters.
-2. Keep 0xFFB5 classified as a likely status/battery protocol. Do not treat its Output report as an RGB command.
-3. Keep 0xFFBC unclassified; its current report exposes Input only.
-4. Continue looking for model-specific evidence for the mouse lighting and keyboard lighting. No arbitrary Output or Feature report should be sent while the command meaning is unknown.
+This does **not** prove that software control is physically impossible. It means no trustworthy, model-specific protocol or vendor utility has been found in the evidence reviewed so far. GafiGlow must not present a colour preview as a real hardware change.
 
-## Safety boundary
+## 6. Next evidence that could change the conclusion
 
-GafiGlow 0.1.0 through 0.1.3 use read-only HID discovery. The 0.1.3 protocol hint is informational only. It does not call HID `write`, `sendFeatureReport`, Windows `HidD_SetFeature` or `HidD_SetOutputReport`. No firmware or persistent device configuration is changed. The vendor-defined usage pages are recorded as unknown until their descriptors and semantics are documented.
+The most useful new evidence would be one of the following:
 
+1. A model-specific Mars Gaming utility, SDK, firmware document or support response that explicitly describes lighting control for MCPWX/MCPWXW.
+2. A trustworthy, model-specific USB report descriptor or capture showing an actual lighting command and its reversible settings.
+3. Confirmation that the USB-C connection supports data (not just charging), followed by a read-only enumeration of the device in that mode.
 
-## GafiGlow 0.1.2 — Windows HID capability query
+Until then, arbitrary Output/Feature reports must not be sent. Do not copy commands from a different mouse merely because it reuses VID/PID 1EA7:0064 or 1EA7:0066.
 
-The diagnostic build uses Windows SetupAPI to enumerate present HID interfaces and opens each interface with read access only. It calls HidD_GetPreparsedData and HidP_GetCaps to collect the top-level collection usage, Input/Output/Feature report byte lengths, and the number of input/output/feature button and value capability entries.
+## 7. GafiGlow safety boundary
 
-Microsoft documents that HidP_GetCaps returns the HIDP_CAPS structure, including the three report lengths and capability counts:
-- [HidP_GetCaps](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/nf-hidpi-hidp_getcaps)
-- [HIDP_CAPS structure](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/ns-hidpi-_hidp_caps)
-- [Preparsed data](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/preparsed-data)
-
-This is not a raw report-descriptor dump and does not decode proprietary report fields. A non-zero Output or Feature report size on page 0xFFB5 or 0xFFBC is a lead for further documentation research, not proof of an RGB command. GafiGlow 0.1.2 still sends no HID Input, Output or Feature reports and does not change device state.
-
-
-## GafiGlow 0.1.3 — evidence-based protocol hint
-
-The 0.1.3 diagnostic UI recognises the exact combination VID 1EA7, PID 0064/0066, Usage Page 0xFFB5, Usage 0x0001 and labels it as a publicly documented status/battery collection. The hint explicitly says that RGB control is not established. This is only an evidence note: GafiGlow still sends no HID Input, Output or Feature reports.
+GafiGlow 0.1.0–0.1.4 performs read-only enumeration and capability inspection. It does not call HID write, sendFeatureReport, HidD_SetFeature or HidD_SetOutputReport. No receiver or peripheral firmware is changed, and no undocumented device configuration is attempted. Local colour previews and profiles are preferences inside the app only.
