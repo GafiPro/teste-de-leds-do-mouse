@@ -3,9 +3,20 @@ name: Windows build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_portable:
+        description: "Build and publish a portable executable (only after hardware support is validated)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: gafiglow-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -34,10 +45,10 @@ jobs:
             throw 'HID inspector did not confirm read-only operation.'
           }
       - name: Build portable Windows app
-        if: github.event_name != 'pull_request'
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_portable)
         run: npm run build:win
       - name: Upload portable executable
-        if: github.event_name != 'pull_request'
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_portable)
         uses: actions/upload-artifact@v4
         with:
           name: GafiGlow-Windows-x64
