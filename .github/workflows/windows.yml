@@ -24,6 +24,15 @@ jobs:
         run: npm install
       - name: Run tests
         run: npm test
+      - name: Validate read-only HID capability inspector
+        shell: pwsh
+        run: |
+          $raw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/inspect-hid-capabilities.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'HID capability inspector failed.' }
+          $report = $raw | ConvertFrom-Json
+          if ($report.readOnly -ne $true -or $report.reportsSent -ne $false) {
+            throw 'HID inspector did not confirm read-only operation.'
+          }
       - name: Build portable Windows app
         if: github.event_name != 'pull_request'
         run: npm run build:win
@@ -32,6 +41,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GafiGlow-Windows-x64
-          path: dist/GafiGlow-0.1.1-Portable.exe
+          path: dist/GafiGlow-0.1.2-Portable.exe
           if-no-files-found: error
           retention-days: 14
