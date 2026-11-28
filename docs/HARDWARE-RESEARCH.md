@@ -39,8 +39,8 @@ Windows 10 x64, build 10.0.19045. The report contains 9 HID collections and 22 W
 
 | VID:PID | Collections in the report | Notes |
 | --- | --- | --- |
-| 1EA7:0066 | Keyboard, mouse, system control, consumer control, FF B5:0001, FF BC:0088 | The report exposes six logical HID collections for this ID. |
-| 1EA7:0064 | Mouse, FF B5:0001 | The report exposes two logical HID collections for this ID. |
+| 1EA7:0066 | Keyboard, mouse, system control, consumer control, 0xFFB5:0001, 0xFFBC:0088 | The report exposes six logical HID collections for this ID. |
+| 1EA7:0064 | Mouse, 0xFFB5:0001 | The report exposes two logical HID collections for this ID. |
 | 058F:6364 | Vendor-defined HID + mass-storage device | Windows calls this "Mass Storage Device"; no evidence links it to the MCPWXW. Treat it as unrelated. |
 
 The 1EA7:0066 keyboard and mouse entries are logical HID collections reported by Windows. They do not prove that the two physical USB adapters are one device.
@@ -51,9 +51,9 @@ The read-only HidP_GetCaps scan found 9 interfaces:
 
 - 6 interfaces could be opened and inspected.
 - 4 of the inspected interfaces are vendor-defined.
-- Exactly 2 vendor-defined interfaces advertise Output reports; both are 1EA7:0064/0066 FF B5:0001 collections.
-- Each FF B5:0001 collection has 8-byte Input and 8-byte Output report lengths, and no Feature report.
-- FF BC:0088 on 1EA7:0066 has a 2-byte Input report and no Output or Feature report.
+- Exactly 2 vendor-defined interfaces advertise Output reports; both are 1EA7:0064/0066 0xFFB5:0001 collections.
+- Each 0xFFB5:0001 collection has 8-byte Input and 8-byte Output report lengths, and no Feature report.
+- 0xFFBC:0088 on 1EA7:0066 has a 2-byte Input report and no Output or Feature report.
 - Three interfaces could not be opened for read access (Win32 error 5). This is an access limitation, not evidence that the hardware is faulty.
 
 The report explicitly says readOnly=true and reportsSent=false.
@@ -66,7 +66,7 @@ A public HID descriptor for 1EA7:0064 shows Report ID 0xB5 and seven data bytes 
 
 The open-source [BatteryHub project](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) lists Fantech Raigor III and other generic "2.4G Mouse" devices using 1EA7:0066 / 1EA7:0064, and describes this collection as a mouse status/battery protocol. The [HIDAPI discussion](https://github.com/libusb/hidapi/discussions/593) independently shows the 1EA7:0064 descriptor.
 
-This is strong evidence that the FF B5 Output report is **not an RGB command channel**. It is related-device evidence, not proof that every Mars Gaming firmware revision is identical. No public RGB command for this collection was found.
+This is strong evidence that the 0xFFB5 Output report is **not an RGB command channel**. It is related-device evidence, not proof that every Mars Gaming firmware revision is identical. No public RGB command for this collection was found.
 
 ### 1EA7:0066, Usage Page 0xFFBC, Usage 0x0088
 
@@ -82,8 +82,8 @@ The owner's report exposes only a 2-byte Input report for this collection. It ha
 | User-selected static keyboard colour through software | Not documented; not confirmed. |
 | MCPWXW mouse has RGB lighting | Confirmed by the manufacturer. |
 | User-selected mouse colour through software | Not documented; not confirmed. |
-| FF B5 is an RGB channel | No; public related-device implementations use it for status/battery, and no RGB command is documented. |
-| FF BC is an RGB channel | Unknown; the scan shows Input only. |
+| 0xFFB5 is an RGB channel | No; public related-device implementations use it for status/battery, and no RGB command is documented. |
+| 0xFFBC is an RGB channel | Unknown; the scan shows Input only. |
 | A model-specific RGB command over either receiver | Not established. |
 
 This does **not** prove that software control is physically impossible. It means no trustworthy, model-specific protocol or vendor utility has been found in the evidence reviewed so far. GafiGlow must not present a colour preview as a real hardware change.
